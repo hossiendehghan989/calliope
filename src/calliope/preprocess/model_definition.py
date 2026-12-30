@@ -15,6 +15,15 @@ from calliope.util.tools import listify
 LOGGER = logging.getLogger(__name__)
 
 
+def _validate_override_dict(override_dict: dict | None) -> dict | None:
+    if override_dict is None or isinstance(override_dict, dict):
+        return override_dict
+    raise TypeError(
+        f"override_dict must be a dict, got {type(override_dict).__name__!r}. "
+        "Parse YAML/JSON strings into a dict before passing them in."
+    )
+
+
 def prepare_model_definition(
     model_definition: dict,
     scenario: str | None = None,
@@ -45,7 +54,7 @@ def prepare_model_definition(
     """
     # Apply overrides and similar modifications 'on top' of the given definition
     model_def_dict, applied_overrides = _load_scenario_overrides(
-        model_definition, scenario, override_dict
+        model_definition, scenario, _validate_override_dict(override_dict)
     )
     model_def_dict = TemplateSolver(model_def_dict).resolved_data
     model_def_dict.union({"config.init": kwargs}, allow_override=True)
